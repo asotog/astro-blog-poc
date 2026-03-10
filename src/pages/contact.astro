@@ -1,0 +1,80 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Contact" description="Get in touch">
+  <h1>Contact</h1>
+  <p>Send us a message. We'll get back to you soon.</p>
+
+  <form id="contact-form">
+    <div>
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" required />
+    </div>
+    <div>
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required />
+    </div>
+    <div>
+      <label for="message">Message</label>
+      <textarea id="message" name="message" rows="5" required></textarea>
+    </div>
+    <button type="submit">Send</button>
+  </form>
+
+  <div id="already-submitted" hidden>
+    <p>You've already submitted the contact form. Thank you!</p>
+    <p id="submitted-summary"></p>
+  </div>
+
+  <div id="success-message" hidden>
+    <p>Thank you! Your message has been saved.</p>
+  </div>
+</Layout>
+
+<script>
+  const STORAGE_KEY = 'astro-blog-contact';
+
+  const form = document.getElementById('contact-form') as HTMLFormElement;
+  const alreadySubmitted = document.getElementById('already-submitted') as HTMLDivElement;
+  const submittedSummary = document.getElementById('submitted-summary') as HTMLParagraphElement;
+  const successMessage = document.getElementById('success-message') as HTMLDivElement;
+
+  function getStoredData(): { name: string; email: string; message: string } | null {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function showAlreadySubmitted(data: { name: string; email: string; message: string }) {
+    form.hidden = true;
+    alreadySubmitted.hidden = false;
+    submittedSummary.textContent = `Submitted as ${data.name} (${data.email})`;
+  }
+
+  function showSuccessAndDisable() {
+    form.hidden = true;
+    successMessage.hidden = false;
+  }
+
+  // On load: check if already submitted
+  const stored = getStoredData();
+  if (stored) {
+    showAlreadySubmitted(stored);
+  } else {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+      const data = {
+        name: (formData.get('name') as string) || '',
+        email: (formData.get('email') as string) || '',
+        message: (formData.get('message') as string) || '',
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      showSuccessAndDisable();
+    });
+  }
+</script>

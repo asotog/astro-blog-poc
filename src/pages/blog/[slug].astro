@@ -1,0 +1,33 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection, getEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('blog');
+  return entries.map((entry) => ({
+    params: { slug: entry.slug },
+  }));
+}
+
+const slug = Astro.params.slug;
+const entry = await getEntry('blog', slug);
+
+if (!entry) {
+  return Astro.redirect('/404');
+}
+
+const { Content } = await entry.render();
+const { title, description, pubDate, author } = entry.data;
+---
+
+<Layout title={title} description={description}>
+  <article>
+    <h1>{title}</h1>
+    <p>
+      <time datetime={pubDate.toISOString()}>{pubDate.toLocaleDateString()}</time>
+      {' · '}
+      {author}
+    </p>
+    <Content />
+  </article>
+</Layout>
